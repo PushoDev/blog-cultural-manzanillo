@@ -1,5 +1,15 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
+import { logout } from '@/routes';
+import { CategoryFilter } from '@/components/welcome/CategoryFilter';
+import { FinalCta } from '@/components/welcome/FinalCta';
+import { Footer } from '@/components/welcome/Footer';
+import { Hero } from '@/components/welcome/Hero';
+import { HowItWorks } from '@/components/welcome/HowItWorks';
+import { PostGrid } from '@/components/welcome/PostGrid';
+import { Stats } from '@/components/welcome/Stats';
+import { Testimonials } from '@/components/welcome/Testimonials';
+import { Faq } from '@/components/welcome/Faq';
 import type { Category, Post, User } from '@/types';
 
 type PostWithRelations = Post & {
@@ -41,6 +51,8 @@ export default function Welcome({
     categories,
     canRegister = true,
 }: PageProps) {
+    const { auth } = usePage().props as { auth?: { user?: User } };
+
     return (
         <>
             <Head title="CulturaViva - Blog Cultural" />
@@ -55,19 +67,40 @@ export default function Welcome({
                                 CulturaViva
                             </Link>
                             <div className="flex items-center gap-4">
-                                <Link
-                                    href="/login"
-                                    className="text-sm text-muted-foreground hover:text-foreground"
-                                >
-                                    Iniciar sesión
-                                </Link>
-                                {canRegister && (
-                                    <Link
-                                        href="/register"
-                                        className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
-                                    >
-                                        Registrarse
-                                    </Link>
+                                {auth?.user ? (
+                                    <>
+                                        <Link
+                                            href="/dashboard"
+                                            className="text-sm text-muted-foreground hover:text-foreground"
+                                        >
+                                            Dashboard
+                                        </Link>
+                                        <Link
+                                            href={logout()}
+                                            method="post"
+                                            as="button"
+                                            className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
+                                        >
+                                            Cerrar sesión
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Link
+                                            href="/login"
+                                            className="text-sm text-muted-foreground hover:text-foreground"
+                                        >
+                                            Iniciar sesión
+                                        </Link>
+                                        {canRegister && (
+                                            <Link
+                                                href="/register"
+                                                className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
+                                            >
+                                                Registrarse
+                                            </Link>
+                                        )}
+                                    </>
                                 )}
                             </div>
                         </nav>
@@ -75,143 +108,41 @@ export default function Welcome({
                 </header>
 
                 <main>
-                    <section className="bg-muted/50 py-12">
-                        <div className="container mx-auto px-4 text-center">
-                            <h1 className="mb-2 text-4xl font-bold text-foreground">
-                                CulturaViva
-                            </h1>
-                            <p className="text-lg text-muted-foreground">
-                                Explora el arte, la música, el cine, la
-                                literatura y la historia
-                            </p>
-                        </div>
-                    </section>
+                    <Hero
+                        title="CulturaViva"
+                        subtitle="Explora el arte, la música, el cine, la literatura y la historia"
+                        ctaLabel={auth?.user ? 'Crear un post' : 'Explorar posts'}
+                        ctaHref={auth?.user ? '/posts/create' : '/'}
+                        secondaryLabel={
+                            auth?.user ? 'Ver mis posts' : 'Ver categorías'
+                        }
+                        secondaryHref={auth?.user ? '/posts' : '/categories'}
+                    />
 
                     <section className="py-8">
                         <div className="container mx-auto px-4">
-                            <div className="flex flex-wrap justify-center gap-2">
-                                <Link
-                                    href="/"
-                                    className="rounded-full bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary/90"
-                                >
-                                    Todos
-                                </Link>
-                                {categories.map((category) => (
-                                    <Link
-                                        key={category.id}
-                                        href={`/categories/${category.slug}`}
-                                        className="rounded-full px-4 py-2 transition-colors hover:opacity-80"
-                                        style={{
-                                            backgroundColor: category.color,
-                                            color: '#fff',
-                                        }}
-                                    >
-                                        {category.name}
-                                    </Link>
-                                ))}
-                            </div>
+                            <CategoryFilter categories={categories} />
                         </div>
                     </section>
+
+                    <Stats posts={posts} />
+
+                    <HowItWorks />
+
+                    <Testimonials />
 
                     <section className="py-8">
                         <div className="container mx-auto px-4">
-                            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                                {posts.data.map((post) => (
-                                    <Link
-                                        key={post.id}
-                                        href={`/posts/${post.slug}`}
-                                        className="group block"
-                                    >
-                                        <article className="h-full overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-shadow hover:shadow-lg">
-                                            <div className="aspect-video overflow-hidden">
-                                                <img
-                                                    src={
-                                                        post.cover_image ||
-                                                        `https://picsum.photos/seed/${post.slug}/800/600`
-                                                    }
-                                                    alt={post.title}
-                                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                                />
-                                            </div>
-                                            <div className="p-4">
-                                                <div
-                                                    className="mb-2 w-fit rounded px-2 py-1 text-xs font-medium"
-                                                    style={{
-                                                        backgroundColor:
-                                                            post.category
-                                                                .color + '20',
-                                                        color: post.category
-                                                            .color,
-                                                    }}
-                                                >
-                                                    {post.category.name}
-                                                </div>
-                                                <h2 className="mb-2 line-clamp-2 text-lg font-semibold transition-colors group-hover:text-primary">
-                                                    {post.title}
-                                                </h2>
-                                                <p className="mb-4 line-clamp-3 text-sm text-muted-foreground">
-                                                    {post.excerpt}
-                                                </p>
-                                                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                                                    <span>
-                                                        {post.user.name}
-                                                    </span>
-                                                    <div className="flex items-center gap-2">
-                                                        <span>
-                                                            {formatDate(
-                                                                post.published_at,
-                                                            )}
-                                                        </span>
-                                                        <span>·</span>
-                                                        <span>
-                                                            {calculateReadingTime(
-                                                                post.body,
-                                                            )}{' '}
-                                                            min
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </article>
-                                    </Link>
-                                ))}
-                            </div>
-
-                            {posts.last_page > 1 && (
-                                <div className="mt-8 flex justify-center gap-2">
-                                    {posts.prev_page_url && (
-                                        <Link
-                                            href={posts.prev_page_url}
-                                            className="rounded-md border px-4 py-2 hover:bg-accent"
-                                        >
-                                            Anterior
-                                        </Link>
-                                    )}
-                                    <span className="px-4 py-2 text-muted-foreground">
-                                        Página {posts.current_page} de{' '}
-                                        {posts.last_page}
-                                    </span>
-                                    {posts.next_page_url && (
-                                        <Link
-                                            href={posts.next_page_url}
-                                            className="rounded-md border px-4 py-2 hover:bg-accent"
-                                        >
-                                            Siguiente
-                                        </Link>
-                                    )}
-                                </div>
-                            )}
+                            <PostGrid posts={posts} />
                         </div>
                     </section>
+
+                    <Faq />
+
+                    <FinalCta isLoggedIn={Boolean(auth?.user)} />
                 </main>
 
-                <footer className="mt-12 border-t py-8">
-                    <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-                        <p>
-                            © 2026 CulturaViva. Todos los derechos reservados.
-                        </p>
-                    </div>
-                </footer>
+                <Footer />
             </div>
         </>
     );
