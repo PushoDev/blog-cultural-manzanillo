@@ -29,6 +29,23 @@ class PostController extends Controller
         ]);
     }
 
+    public function userIndex(Request $request): Response
+    {
+        $user = $request->user();
+        
+        $posts = $user->posts()
+            ->with('category')
+            ->orderBy('created_at', 'desc')
+            ->get();
+            
+        $categories = Category::all();
+
+        return Inertia::render('posts/index', [
+            'posts' => $posts,
+            'categories' => $categories,
+        ]);
+    }
+
     public function show(string $slug): Response
     {
         $post = Post::with(['user', 'category', 'tags', 'comments.user'])
@@ -68,12 +85,14 @@ class PostController extends Controller
             $post->tags()->sync($request->input('tags'));
         }
 
-        return to_route('posts.show', $post->slug);
+        return to_route('posts.index');
     }
 
     public function edit(Post $post): Response
     {
-        $this->authorize('update', $post);
+        if ($post->user_id !== request()->user()->id) {
+            abort(403, 'No tienes permiso para editar este post.');
+        }
 
         $post->load('tags');
         $categories = Category::all();
@@ -88,7 +107,9 @@ class PostController extends Controller
 
     public function update(PostUpdateRequest $request, Post $post): RedirectResponse
     {
-        $this->authorize('update', $post);
+        if ($post->user_id !== $request->user()->id) {
+            abort(403, 'No tienes permiso para editar este post.');
+        }
 
         $post->update($request->validated());
 
@@ -96,12 +117,14 @@ class PostController extends Controller
             $post->tags()->sync($request->input('tags'));
         }
 
-        return to_route('posts.show', $post->slug);
+        return to_route('posts.index');
     }
 
-    public function destroy(Post $post): RedirectResponse
+    public function destroy(Request $request, Post $post): RedirectResponse
     {
-        $this->authorize('delete', $post);
+        if ($post->user_id !== $request->user()->id) {
+            abort(403, 'No tienes permiso para eliminar este post.');
+        }
 
         $post->delete();
 

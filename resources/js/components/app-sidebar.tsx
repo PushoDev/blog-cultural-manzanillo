@@ -1,5 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import {
+    BookOpen,
+    FileText,
+    LayoutGrid,
+    Settings,
+    Tag,
+    Layers,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -12,27 +19,47 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarGroup,
+    SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
+const adminNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'Resumen General',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Posts',
+        href: '/posts',
+        icon: FileText,
+    },
+    {
+        title: 'Categorías',
+        href: '/categories',
+        icon: Layers,
+    },
+    {
+        title: 'Tags',
+        href: '/tags',
+        icon: Tag,
+    },
+];
+
+const settingsNavItems: NavItem[] = [
+    {
+        title: 'Configuración',
+        href: '/settings/profile',
+        icon: Settings,
     },
 ];
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
+        title: 'Ver Blog',
+        href: '/',
         icon: BookOpen,
     },
 ];
@@ -53,7 +80,14 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <SidebarGroup>
+                    <SidebarGroupLabel>Administración</SidebarGroupLabel>
+                    <NavMain items={adminNavItems} />
+                </SidebarGroup>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Sitio</SidebarGroupLabel>
+                    <NavMain items={settingsNavItems} />
+                </SidebarGroup>
             </SidebarContent>
 
             <SidebarFooter>
