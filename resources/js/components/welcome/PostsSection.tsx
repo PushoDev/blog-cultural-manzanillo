@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import { Search, SlidersHorizontal, X, Sparkles } from 'lucide-react';
 import { PostGrid } from './PostGrid';
@@ -36,6 +36,11 @@ export function PostsSection({
     const [currentCategory, setCurrentCategory] = useState(activeCategory);
     const [isLoading, setIsLoading] = useState(false);
 
+    useEffect(() => {
+        setPosts(initialPosts);
+        setCurrentCategory(activeCategory);
+    }, [initialPosts, activeCategory]);
+
     const filteredCategories = categories.filter((cat) =>
         cat.name.toLowerCase().includes(searchQuery.toLowerCase()),
     );
@@ -43,6 +48,28 @@ export function PostsSection({
     const activeCategoryData = categories.find(
         (c) => c.slug === currentCategory,
     );
+
+    const handleNavigation = (url: string | null) => {
+        if (!url) return;
+        setIsLoading(true);
+
+        router.get(
+            url,
+            {},
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: (page: any) => {
+                    setPosts(page.props.posts);
+                    setIsLoading(false);
+                    scrollToPosts();
+                },
+                onError: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
 
     const handleCategoryFilter = (slug: string | null) => {
         setIsLoading(true);
@@ -54,16 +81,32 @@ export function PostsSection({
             url,
             {},
             {
+                preserveScroll: true,
                 preserveState: true,
                 onSuccess: (page: any) => {
                     setPosts(page.props.posts);
                     setIsLoading(false);
+                    scrollToPosts();
                 },
                 onError: () => {
                     setIsLoading(false);
                 },
             },
         );
+    };
+
+    const scrollToPosts = () => {
+        const element = document.getElementById('posts');
+        if (element) {
+            const offset = 80;
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition =
+                elementPosition + window.pageYOffset - offset;
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth',
+            });
+        }
     };
 
     return (
@@ -233,7 +276,7 @@ export function PostsSection({
                         <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
                     </div>
                 ) : (
-                    <PostGrid posts={posts} />
+                    <PostGrid posts={posts} onPageChange={handleNavigation} />
                 )}
             </div>
         </section>

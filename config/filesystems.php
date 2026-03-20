@@ -60,6 +60,15 @@ return [
             'report' => false,
         ],
 
+        'posts' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/posts'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage/posts',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*
