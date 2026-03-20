@@ -14,18 +14,28 @@ use Inertia\Response;
 
 class PostController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $posts = Post::with(['user', 'category', 'tags'])
+        $categorySlug = $request->query('category');
+        
+        $postsQuery = Post::with(['user', 'category', 'tags'])
             ->where('status', 'published')
-            ->orderBy('published_at', 'desc')
-            ->paginate(9);
+            ->orderBy('published_at', 'desc');
+
+        if ($categorySlug) {
+            $postsQuery->whereHas('category', function ($query) use ($categorySlug) {
+                $query->where('slug', $categorySlug);
+            });
+        }
+
+        $posts = $postsQuery->paginate(9);
 
         $categories = Category::all();
 
         return Inertia::render('welcome', [
             'posts' => $posts,
             'categories' => $categories,
+            'activeCategory' => $categorySlug,
         ]);
     }
 
