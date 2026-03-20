@@ -47,7 +47,7 @@ export default function Welcome({
         <>
             <Head title="CulturaViva - Blog Cultural" />
             <div className="min-h-screen bg-background">
-                <Navbar auth={auth} canRegister={canRegister} />
+                <Navbar canRegister={canRegister} />
 
                 <main>
                     <Hero
