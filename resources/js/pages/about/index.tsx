@@ -182,7 +182,7 @@ export default function About() {
                                 </p>
                                 <p className="leading-relaxed text-muted-foreground">
                                     Visualizamos un futuro donde la cultura no
-                                    tenga fronteras, donde un lector en México
+                                    tenga fronteras, donde un lector en Cuba
                                     pueda descubrir a un artista en Argentina
                                     con un solo clic.
                                 </p>

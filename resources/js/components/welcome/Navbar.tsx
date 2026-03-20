@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { logout } from '@/routes';
 import { useAppearance } from '@/hooks/use-appearance';
+import { SearchModal } from './SearchModal';
 import type { User as UserType } from '@/types';
 
 type Props = {
@@ -40,6 +41,17 @@ export function Navbar({ canRegister = true }: Props) {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                setIsSearchOpen(true);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, []);
+
     const themeOptions = [
         { value: 'light', label: 'Claro', icon: Sun },
         { value: 'dark', label: 'Oscuro', icon: Moon },
@@ -48,6 +60,10 @@ export function Navbar({ canRegister = true }: Props) {
 
     return (
         <>
+            <SearchModal
+                isOpen={isSearchOpen}
+                onClose={() => setIsSearchOpen(false)}
+            />
             <nav
                 className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
                     isScrolled
@@ -130,14 +146,24 @@ export function Navbar({ canRegister = true }: Props) {
 
                         <div className="hidden items-center gap-2 lg:flex">
                             <button
-                                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                                className={`rounded-lg p-2.5 transition-colors hover:bg-white/10 ${
+                                onClick={() => setIsSearchOpen(true)}
+                                className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-colors hover:bg-white/10 ${
                                     isScrolled
-                                        ? 'text-foreground hover:bg-muted'
-                                        : 'text-white'
+                                        ? 'border-border bg-card text-muted-foreground hover:bg-muted'
+                                        : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
                                 }`}
                             >
-                                <Search className="h-5 w-5" />
+                                <Search className="h-4 w-4" />
+                                <span className="hidden lg:inline">
+                                    Buscar...
+                                </span>
+                                <kbd
+                                    className={`hidden rounded px-1.5 py-0.5 text-xs ${
+                                        isScrolled ? 'bg-muted' : 'bg-white/20'
+                                    }`}
+                                >
+                                    ⌘K
+                                </kbd>
                             </button>
 
                             <div className="relative">
@@ -286,44 +312,11 @@ export function Navbar({ canRegister = true }: Props) {
                         </button>
                     </div>
                 </div>
-
-                {isSearchOpen && (
-                    <div className="border-t bg-background/95 backdrop-blur-md">
-                        <div className="container mx-auto px-4 py-4">
-                            <div className="relative mx-auto max-w-2xl">
-                                <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                                <input
-                                    type="text"
-                                    placeholder="Buscar artículos, categorías, autores..."
-                                    autoFocus
-                                    className="w-full rounded-xl border bg-card py-3 pr-4 pl-12 text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
-                                />
-                                <button
-                                    onClick={() => setIsSearchOpen(false)}
-                                    className="absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                                >
-                                    <X className="h-5 w-5" />
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </nav>
 
             {isMobileMenuOpen && (
                 <div className="fixed inset-0 z-40 bg-background pt-20 lg:hidden">
                     <div className="container mx-auto px-4 py-6">
-                        <div className="mb-6">
-                            <div className="relative">
-                                <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                                <input
-                                    type="text"
-                                    placeholder="Buscar..."
-                                    className="w-full rounded-xl border bg-card py-3 pr-4 pl-12 text-sm"
-                                />
-                            </div>
-                        </div>
-
                         <div className="flex flex-col gap-2">
                             <Link
                                 href="/"

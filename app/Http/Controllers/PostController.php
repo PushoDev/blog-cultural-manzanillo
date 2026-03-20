@@ -63,6 +63,8 @@ class PostController extends Controller
             ->where('status', 'published')
             ->firstOrFail();
 
+        $post->likes_count = $post->likes()->count();
+
         $relatedPosts = Post::with(['user', 'category'])
             ->where('category_id', $post->category_id)
             ->where('id', '!=', $post->id)

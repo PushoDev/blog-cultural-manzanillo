@@ -3,9 +3,11 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LikeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostsImageController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -15,6 +17,8 @@ Route::get('/', [PostController::class, 'index'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/contact', [PageController::class, 'sendContact'])->name('contact.send');
+Route::get('/search', [SearchController::class, 'show'])->name('search');
+Route::get('/api/search', [SearchController::class, 'search'])->name('api.search');
 
 // Authenticated routes
 Route::middleware(['auth'])->group(function () {
@@ -31,6 +35,10 @@ Route::middleware(['auth'])->group(function () {
     
     // Posts images upload
     Route::post('/posts/upload-image', [PostsImageController::class, 'upload'])->name('posts.upload-image');
+    
+    // Likes
+    Route::post('/posts/{post}/like', [LikeController::class, 'toggle'])->name('posts.like');
+    Route::get('/posts/{post}/like', [LikeController::class, 'check'])->name('posts.like.check');
 
     // Categories CRUD
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');

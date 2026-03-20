@@ -8,6 +8,7 @@ import {
     Clapperboard,
     Music,
 } from 'lucide-react';
+import { StaggeredChildren } from './AnimateOnScroll';
 
 const steps = [
     {
@@ -100,7 +101,10 @@ export function HowItWorks() {
                     </p>
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-3">
+                <StaggeredChildren
+                    staggerDelay={150}
+                    className="grid gap-6 lg:grid-cols-3"
+                >
                     {steps.map((step, index) => {
                         const Icon = step.icon;
                         return (
@@ -163,13 +167,16 @@ export function HowItWorks() {
                             </div>
                         );
                     })}
-                </div>
+                </StaggeredChildren>
 
                 <div className="mt-16 rounded-3xl border bg-gradient-to-br from-violet-500/5 via-primary/5 to-emerald-500/5 p-8 text-center">
                     <h3 className="mb-4 text-xl font-bold text-foreground">
                         Explora todas las categorías culturales
                     </h3>
-                    <div className="flex flex-wrap justify-center gap-4">
+                    <StaggeredChildren
+                        staggerDelay={100}
+                        className="flex flex-wrap justify-center gap-4"
+                    >
                         {culturalIcons.map(
                             ({ icon: Icon, label, color, bg }) => (
                                 <div
@@ -183,7 +190,7 @@ export function HowItWorks() {
                                 </div>
                             ),
                         )}
-                    </div>
+                    </StaggeredChildren>
                 </div>
             </div>
         </section>

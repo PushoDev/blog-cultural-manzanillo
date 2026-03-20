@@ -10,6 +10,7 @@ import { PostsSection } from '@/components/welcome/PostsSection';
 import { Stats } from '@/components/welcome/Stats';
 import { Testimonials } from '@/components/welcome/Testimonials';
 import { Faq } from '@/components/welcome/Faq';
+import { AnimateOnScroll } from '@/components/welcome/AnimateOnScroll';
 import type { Category, Post, User } from '@/types';
 
 type PostWithRelations = Post & {
@@ -59,24 +60,50 @@ export default function Welcome({
                         secondaryHref="/categories"
                     />
 
-                    <Stats posts={posts} />
+                    <AnimateOnScroll animation="fadeUp" threshold={0.1}>
+                        <Stats posts={posts} />
+                    </AnimateOnScroll>
 
-                    <HowItWorks />
+                    <AnimateOnScroll
+                        animation="fadeUp"
+                        delay={100}
+                        threshold={0.1}
+                    >
+                        <HowItWorks />
+                    </AnimateOnScroll>
 
-                    <Testimonials />
+                    <AnimateOnScroll
+                        animation="fadeUp"
+                        delay={200}
+                        threshold={0.1}
+                    >
+                        <Testimonials />
+                    </AnimateOnScroll>
 
-                    <PostsSection
-                        initialPosts={posts}
-                        categories={categories}
-                        activeCategory={activeCategory}
-                    />
+                    <AnimateOnScroll
+                        animation="fadeUp"
+                        delay={100}
+                        threshold={0.1}
+                    >
+                        <PostsSection
+                            initialPosts={posts}
+                            categories={categories}
+                            activeCategory={activeCategory}
+                        />
+                    </AnimateOnScroll>
 
-                    <Faq />
+                    <AnimateOnScroll animation="fadeUp" threshold={0.1}>
+                        <Faq />
+                    </AnimateOnScroll>
 
-                    <FinalCta isLoggedIn={Boolean(auth?.user)} />
+                    <AnimateOnScroll animation="fadeUp" threshold={0.1}>
+                        <FinalCta isLoggedIn={Boolean(auth?.user)} />
+                    </AnimateOnScroll>
                 </main>
 
-                <Footer />
+                <AnimateOnScroll animation="fadeUp" threshold={0.1}>
+                    <Footer />
+                </AnimateOnScroll>
 
                 <BackToTop />
             </div>

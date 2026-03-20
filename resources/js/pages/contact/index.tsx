@@ -73,7 +73,7 @@ export default function Contact() {
         {
             icon: MapPin,
             title: 'Ubicación',
-            value: 'Ciudad de México, México',
+            value: 'Ciudad de Manzanillo, Granma, Cuba',
             link: null,
             color: 'text-emerald-500',
             bgColor: 'bg-emerald-500/10',

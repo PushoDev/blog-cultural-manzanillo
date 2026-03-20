@@ -6,6 +6,7 @@ import {
     MessageCircle,
     BookOpen,
 } from 'lucide-react';
+import { StaggeredChildren } from './AnimateOnScroll';
 import type { Category, Post, User } from '@/types';
 
 type StatsProps = {
@@ -108,7 +109,10 @@ export function Stats({ posts }: StatsProps) {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+                <StaggeredChildren
+                    staggerDelay={100}
+                    className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6"
+                >
                     {statsData.map((stat, index) => {
                         const Icon = stat.icon;
                         return (
@@ -126,7 +130,7 @@ export function Stats({ posts }: StatsProps) {
 
                                 <div className="relative">
                                     <div
-                                        className={`inline-flex rounded-xl ${stat.iconBg} mb-3 p-3`}
+                                        className={`mb-3 inline-flex rounded-xl ${stat.iconBg} p-3`}
                                     >
                                         <Icon
                                             className={`h-6 w-6 ${stat.iconColor}`}
@@ -146,7 +150,7 @@ export function Stats({ posts }: StatsProps) {
                             </div>
                         );
                     })}
-                </div>
+                </StaggeredChildren>
 
                 <div className="mt-12 text-center">
                     <div className="inline-flex items-center gap-3 rounded-full border border-border bg-card/50 px-6 py-3">

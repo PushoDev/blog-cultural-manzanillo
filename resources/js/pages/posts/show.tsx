@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Calendar,
     Clock,
@@ -13,6 +13,7 @@ import {
     MessageCircle,
     ChevronLeft,
     Check,
+    Loader2,
 } from 'lucide-react';
 import { Navbar } from '@/components/welcome/Navbar';
 import { BackToTop } from '@/components/welcome/BackToTop';
@@ -27,6 +28,7 @@ type PostWithRelations = Post & {
     category: Category;
     tags: Tag[];
     comments: (Comment & { user: UserType })[];
+    likes_count?: number;
 };
 
 type RelatedPost = Post & {
@@ -59,9 +61,53 @@ function calculateReadingTime(body: string): number {
 }
 
 export default function PostShow({ post, relatedPosts, auth }: PageProps) {
+    const [isLiked, setIsLiked] = useState(false);
+    const [likesCount, setLikesCount] = useState(post.likes_count || 0);
+    const [isLiking, setIsLiking] = useState(false);
     const [showShareMenu, setShowShareMenu] = useState(false);
     const [copied, setCopied] = useState(false);
-    const [isLiked, setIsLiked] = useState(false);
+
+    useEffect(() => {
+        if (auth?.user) {
+            fetch(`/posts/${post.id}/like`)
+                .then((res) => res.json())
+                .then((data) => setIsLiked(data.liked))
+                .catch(() => {});
+        }
+    }, [auth, post.id]);
+
+    const handleLike = async () => {
+        if (!auth?.user) {
+            window.location.href = '/login';
+            return;
+        }
+
+        setIsLiking(true);
+
+        try {
+            const response = await fetch(`/posts/${post.id}/like`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN':
+                        document
+                            .querySelector('meta[name="csrf-token"]')
+                            ?.getAttribute('content') || '',
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                setIsLiked(data.liked);
+                setLikesCount(data.count);
+            }
+        } catch (error) {
+            console.error('Error liking post:', error);
+        } finally {
+            setIsLiking(false);
+        }
+    };
 
     const handleCopyLink = () => {
         navigator.clipboard.writeText(window.location.href);
@@ -165,17 +211,27 @@ export default function PostShow({ post, relatedPosts, auth }: PageProps) {
                             <div className="order-2 lg:order-1">
                                 <div className="mb-8 flex flex-wrap items-center gap-3">
                                     <button
-                                        onClick={() => setIsLiked(!isLiked)}
+                                        onClick={handleLike}
+                                        disabled={isLiking}
                                         className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${
                                             isLiked
                                                 ? 'bg-rose-500/10 text-rose-500'
                                                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
                                         }`}
                                     >
-                                        <Heart
-                                            className={`h-4 w-4 ${isLiked ? 'fill-current' : ''}`}
-                                        />
+                                        {isLiking ? (
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <Heart
+                                                className={`h-4 w-4 ${isLiked ? 'fill-current' : ''}`}
+                                            />
+                                        )}
                                         {isLiked ? 'Te gustó' : 'Me gusta'}
+                                        {likesCount > 0 && (
+                                            <span className="ml-1">
+                                                ({likesCount})
+                                            </span>
+                                        )}
                                     </button>
 
                                     <div className="relative">
@@ -433,19 +489,41 @@ export default function PostShow({ post, relatedPosts, auth }: PageProps) {
                                             En este artículo
                                         </h3>
                                         <div className="space-y-2 text-sm">
-                                            <p className="text-foreground">
-                                                {calculateReadingTime(
-                                                    post.body,
-                                                )}{' '}
-                                                min de lectura
-                                            </p>
-                                            <p className="text-muted-foreground">
-                                                {post.tags.length} etiquetas
-                                            </p>
-                                            <p className="text-muted-foreground">
-                                                {post.comments.length}{' '}
-                                                comentarios
-                                            </p>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-muted-foreground">
+                                                    Likes
+                                                </span>
+                                                <span className="font-medium">
+                                                    {likesCount}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-muted-foreground">
+                                                    Lectura
+                                                </span>
+                                                <span className="font-medium">
+                                                    {calculateReadingTime(
+                                                        post.body,
+                                                    )}{' '}
+                                                    min
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-muted-foreground">
+                                                    Etiquetas
+                                                </span>
+                                                <span className="font-medium">
+                                                    {post.tags.length}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-muted-foreground">
+                                                    Comentarios
+                                                </span>
+                                                <span className="font-medium">
+                                                    {post.comments.length}
+                                                </span>
+                                            </div>
                                         </div>
                                     </Card>
 
