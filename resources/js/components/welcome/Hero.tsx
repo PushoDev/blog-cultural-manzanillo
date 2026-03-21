@@ -104,7 +104,7 @@ export function Hero({
             <div
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat"
                 style={{
-                    backgroundImage: "url('/imgs/Hero.jpeg')",
+                    backgroundImage: "url('/imgs/poster.png')",
                 }}
             />
 

@@ -74,11 +74,11 @@ export function Navbar({ canRegister = true }: Props) {
                 <div className="container mx-auto px-4">
                     <div className="flex h-16 items-center justify-between">
                         <Link href="/" className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/70 shadow-lg">
-                                <span className="text-lg font-bold text-primary-foreground">
-                                    CV
-                                </span>
-                            </div>
+                            <img
+                                src="/logo.svg"
+                                alt="CulturaViva"
+                                className="h-10 w-auto"
+                            />
                             <div className="flex flex-col">
                                 <span
                                     className={`font-bold transition-colors ${
