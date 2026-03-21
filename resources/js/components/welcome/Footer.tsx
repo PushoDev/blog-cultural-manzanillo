@@ -3,7 +3,6 @@ import {
     Heart,
     Mail,
     MapPin,
-    Phone,
     Twitter,
     Instagram,
     Facebook,

@@ -6,6 +6,7 @@ import {
     Settings,
     Tag,
     Layers,
+    Calendar,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -30,6 +31,11 @@ const adminNavItems: NavItem[] = [
         title: 'Resumen General',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Actividades',
+        href: '/actividades',
+        icon: Calendar,
     },
     {
         title: 'Posts',

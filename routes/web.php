@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActividadController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
@@ -56,6 +57,14 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/tags/{tag}', [TagController::class, 'update'])->name('tags.update');
     Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
 
+    // Actividades Culturales CRUD
+    Route::get('/actividades', [ActividadController::class, 'index'])->name('actividades.index');
+    Route::get('/actividades/create', [ActividadController::class, 'create'])->name('actividades.create');
+    Route::post('/actividades', [ActividadController::class, 'store'])->name('actividades.store');
+    Route::get('/actividades/{actividad}/edit', [ActividadController::class, 'edit'])->name('actividades.edit');
+    Route::put('/actividades/{actividad}', [ActividadController::class, 'update'])->name('actividades.update');
+    Route::delete('/actividades/{actividad}', [ActividadController::class, 'destroy'])->name('actividades.destroy');
+
     // Comments
     Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
@@ -66,6 +75,9 @@ Route::get('/posts/{slug}', [PostController::class, 'show'])->name('posts.show')
 
 // Public category detail route (must be below authenticated /categories/* routes to avoid conflicting with "create"/"edit")
 Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('categories.show');
+
+// Public actividad detail route (must be below authenticated /actividades/* routes)
+Route::get('/actividades/{actividad}', [ActividadController::class, 'show'])->name('actividades.show');
 
 // Keep existing auth routes
 Route::inertia('/welcome', 'welcome', [
